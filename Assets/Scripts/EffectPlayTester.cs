@@ -3,9 +3,10 @@ using Spine.Unity;
 using UnityEngine;
 
 /// <summary>
-/// 特效播放测试:按 I 生成并播放 Cast 特效,按 O 生成并播放 Hit 特效。
+/// 特效播放测试:按 I 生成 Cast 特效,按 O 生成 Hit 特效。
+/// 按 P 播放指定 Spine 动画,监听该动画的 Trigger 事件,事件触发时生成 Hit 特效。
 /// 把本脚本挂到场景中任意空物体上,在 Inspector 中拖入两个特效预制体即可。
-/// 把本脚本挂到 SkeletonAnimation 所在物体上,可在 Inspector 下拉选择 Cast 同步播放的 Spine 动画。
+/// 把本脚本挂到 SkeletonAnimation 所在物体上,可在 Inspector 下拉选择 Spine 动画与事件。
 /// </summary>
 public class EffectPlayTester : MonoBehaviour
 {
@@ -17,6 +18,16 @@ public class EffectPlayTester : MonoBehaviour
     [SerializeField] private string _castSpineAnimation;
     [Tooltip("Spine 动画是否循环播放")]
     [SerializeField] private bool _castSpineLoop;
+
+    [Header("P 键:播放 Spine 动画并在 Trigger 事件时生成 Hit")]
+    [Tooltip("按 P 键播放的 Spine 动画(请选择带 Trigger 事件的动画,例如 AttackSP)")]
+    [SpineAnimation(fallbackToTextField = true)]
+    [SerializeField] private string _hitSpineAnimation;
+    [Tooltip("监听的 Spine 事件名")]
+    [SpineEvent(fallbackToTextField = true)]
+    [SerializeField] private string _triggerEventName = "Trigger";
+    [Tooltip("触发 Hit 特效的按键")]
+    [SerializeField] private KeyCode hitTriggerKey = KeyCode.P;
 
     [Header("特效预制体")]
     [SerializeField] private GameObject castEffect;
@@ -55,11 +66,21 @@ public class EffectPlayTester : MonoBehaviour
         {
             Spawn(hitEffect, "Hit", hitSpawnPoint, hitScale);
         }
+
+        if (Input.GetKeyDown(hitTriggerKey))
+        {
+            PlayHitAnimationAndWaitTrigger();
+        }
+    }
+
+    private SkeletonAnimation GetHeroAnimation()
+    {
+        return _heroAnimation != null ? _heroAnimation : GetComponent<SkeletonAnimation>();
     }
 
     private void PlayCastSpineAnimation()
     {
-        SkeletonAnimation heroAnimation = _heroAnimation != null ? _heroAnimation : GetComponent<SkeletonAnimation>();
+        SkeletonAnimation heroAnimation = GetHeroAnimation();
         if (heroAnimation == null || string.IsNullOrEmpty(_castSpineAnimation))
         {
             return;
@@ -68,6 +89,42 @@ public class EffectPlayTester : MonoBehaviour
         var state = heroAnimation.AnimationState;
         state.ClearTracks();
         state.SetAnimation(0, _castSpineAnimation, _castSpineLoop);
+    }
+
+    private void PlayHitAnimationAndWaitTrigger()
+    {
+        SkeletonAnimation heroAnimation = GetHeroAnimation();
+        if (heroAnimation == null || string.IsNullOrEmpty(_hitSpineAnimation))
+        {
+            Debug.LogWarning("[EffectPlayTester] 未配置 Hit 动画或 SkeletonAnimation。");
+            return;
+        }
+
+        var state = heroAnimation.AnimationState;
+
+        // 避免重复按键时重复订阅
+        state.Event -= OnHitAnimationEvent;
+        state.Event += OnHitAnimationEvent;
+
+        state.ClearTracks();
+        state.SetAnimation(0, _hitSpineAnimation, false);
+        Spawn(castEffect, "Cast", castSpawnPoint, castScale);
+    }
+
+    private void OnHitAnimationEvent(TrackEntry trackEntry, Spine.Event spineEvent)
+    {
+        // 只监听按键播放的那条动画在 0 号轨道上的 Trigger 事件
+        if (trackEntry.TrackIndex != 0) return;
+        if (trackEntry.Animation == null || trackEntry.Animation.Name != _hitSpineAnimation) return;
+        if (spineEvent.Data.Name != _triggerEventName) return;
+
+        SkeletonAnimation heroAnimation = GetHeroAnimation();
+        if (heroAnimation != null)
+        {
+            heroAnimation.AnimationState.Event -= OnHitAnimationEvent;
+        }
+
+        Spawn(hitEffect, "Hit", hitSpawnPoint, hitScale);
     }
 
     private void Spawn(GameObject prefab, string effectName, Transform spawnPoint, Vector3 scale)
@@ -81,7 +138,6 @@ public class EffectPlayTester : MonoBehaviour
         Transform origin = spawnPoint != null ? spawnPoint : transform;
         GameObject instance = Instantiate(prefab, origin.position, origin.rotation);
 
-        // 直接设置实例的 localScale(Cast 预制体根节点自带 5 倍缩放,这里会覆盖掉)
         instance.transform.localScale = scale;
 
         PlayEffects(instance, effectName);
