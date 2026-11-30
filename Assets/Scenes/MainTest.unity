@@ -647,7 +647,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -1421,7 +1421,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   updateTiming: 1
   threadedAnimation: 2
-  animationName: 
+  animationName: Idle
   loop: 1
   timeScale: 1
   unscaledTime: 0
@@ -1525,8 +1525,6 @@ MeshRenderer:
   - {fileID: 2100000, guid: ef3c3a1e40692fb44b7f61792ab91246, type: 2}
   - {fileID: 2100000, guid: 0efe4efb8868f214e87909b2c018e1d3, type: 2}
   - {fileID: 2100000, guid: ef3c3a1e40692fb44b7f61792ab91246, type: 2}
-  - {fileID: 2100000, guid: 0efe4efb8868f214e87909b2c018e1d3, type: 2}
-  - {fileID: 2100000, guid: 823193e791489ab49ae105382efcdbc4, type: 2}
   - {fileID: 2100000, guid: 0efe4efb8868f214e87909b2c018e1d3, type: 2}
   - {fileID: 2100000, guid: ef3c3a1e40692fb44b7f61792ab91246, type: 2}
   - {fileID: 2100000, guid: 0efe4efb8868f214e87909b2c018e1d3, type: 2}
@@ -1640,8 +1638,8 @@ MonoBehaviour:
   _hitSpineAnimation: AttackAll
   _triggerEventName: Trigger
   hitTriggerKey: 112
-  castEffect: {fileID: 7031716236521412243, guid: 0d0a1fb44ee541043b1cb9aa8e0bb890, type: 3}
-  hitEffect: {fileID: 7365667517876202824, guid: 122769f2692901f4ebaff723398e1963, type: 3}
+  castEffect: {fileID: 8197774119548330853, guid: 0d0a1fb44ee541043b1cb9aa8e0bb890, type: 3}
+  hitEffect: {fileID: 385787868867281790, guid: b50e4b1f1c2c8e545988b48e59973cff, type: 3}
   castKey: 105
   hitKey: 111
   castSpawnPoint: {fileID: 1119690094}
@@ -1656,7 +1654,6 @@ SceneRoots:
   m_Roots:
   - {fileID: 589604400}
   - {fileID: 1307495914}
-  - {fileID: 1731426537}
   - {fileID: 300015640}
   - {fileID: 67698249}
   - {fileID: 1928160655}
@@ -1664,3 +1661,4 @@ SceneRoots:
   - {fileID: 1787769873}
   - {fileID: 1081671396}
   - {fileID: 242985093}
+  - {fileID: 1731426537}
